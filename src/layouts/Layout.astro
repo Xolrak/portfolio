@@ -11,6 +11,16 @@
 
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
+
+interface Props {
+    title?: string;
+    description?: string;
+}
+
+const {
+    title = 'Carlos Castañeda | Full Stack developer',
+    description = 'Portfolio de Carlos Castañeda, desarrollador Full Stack especializado en construir aplicaciones web integrales, APIs robustas, bases de datos e interfaces eficientes.',
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -19,9 +29,9 @@ import Navbar from '../components/Navbar.astro';
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="icon" href="/favicon.svg" />
         <meta name="generator" content={Astro.generator} />
-        <title>Carlos Castañeda | Full Stack developer</title>
+        <meta name="description" content={description} />
+        <title>{title}</title>
         
         <!-- Recurso tipográfico: Space Grotesk (Cuerpo) + JetBrains Mono (Consola/Code) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,8 +41,8 @@ import Navbar from '../components/Navbar.astro';
           rel="stylesheet"
         >
         
-        <!-- Carga asíncrona de la librería oficial de particles.js por CDN seguro -->
-        <script is:inline src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+        <!-- Carga diferida de la librería oficial de particles.js por CDN seguro -->
+        <script is:inline defer src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
     </head>
     <body class="bg-[#0b0c10] text-slate-100 min-h-screen antialiased relative selection:bg-cyan-500 selection:text-slate-950 font-sans">
         
@@ -50,10 +60,15 @@ import Navbar from '../components/Navbar.astro';
         <!-- Script de inicialización: Preset NASA adaptado para captura de ventana global -->
         <script is:inline>
             const initParticles = () => {
+                // Respeta la preferencia del sistema de movimiento reducido
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
+
                 if (typeof particlesJS !== 'undefined') {
-                    // Ajuste dinámico: 60 partículas en móviles, 160 en escritorio
+                    // Ajuste dinámico optimizado: 35 partículas en móviles, 75 en escritorio
                     const isMobile = window.innerWidth < 768;
-                    const particleCount = isMobile ? 60 : 160;
+                    const particleCount = isMobile ? 35 : 75;
                 
                     particlesJS('particles-js', {
                         "particles": {
@@ -97,8 +112,8 @@ import Navbar from '../components/Navbar.astro';
                 }
             };
         
-            // Inicialización segura tanto en carga directa como con Astro View Transitions
-            if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            // Espera a que el script diferido (defer) haya cargado antes de inicializar
+            if (typeof particlesJS !== 'undefined') {
                 initParticles();
             } else {
                 window.addEventListener('DOMContentLoaded', initParticles);

@@ -2,12 +2,15 @@
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout>
+<Layout
+  title="404 - Página no encontrada | Carlos Castañeda"
+  description="La ruta a la que intentas acceder no existe, ha sido movida o nunca existió."
+>
   <main class="min-h-screen flex items-center justify-center px-4 py-20 relative z-10">
     <div class="max-w-xl w-full text-center">
       
-      <!-- Card con efecto Glassmorphism -->
-      <div class="bg-slate-900/40 backdrop-blur-md border border-slate-800/80 rounded-2xl p-8 md:p-12 shadow-2xl shadow-cyan-950/20">
+      <!-- Card con efecto Glassmorphism unificado -->
+      <div class="glass-card rounded-2xl p-8 md:p-12">
         
         <!-- Tag decorativo de consola -->
         <span class="inline-block font-mono text-xs font-semibold uppercase tracking-widest text-cyan-400 bg-cyan-950/60 border border-cyan-500/30 rounded-full px-3 py-1 mb-6">
@@ -15,7 +18,7 @@ import Layout from '../layouts/Layout.astro';
         </span>
 
         <!-- Título principal con gradiente -->
-        <h1 class="text-7xl md:text-8xl font-extrabold font-mono tracking-tight bg-linear-to-r from-cyan-400 via-teal-300 to-emerald-400 bg-clip-text text-transparent mb-4">
+        <h1 class="text-7xl md:text-8xl font-semibold font-mono tracking-tight bg-linear-to-r from-cyan-400 via-teal-300 to-emerald-400 bg-clip-text text-transparent mb-4">
           404
         </h1>
 
@@ -47,7 +50,7 @@ import Layout from '../layouts/Layout.astro';
       </div>
 
       <!-- Detalle sutil de consola al pie -->
-      <p class="font-mono text-xs text-slate-600 mt-6">
+      <p class="font-mono text-xs text-slate-400 mt-6">
         system_status: <span class="text-emerald-500">online</span> | route: <span class="text-rose-400">undefined</span>
       </p>
 

@@ -2,7 +2,8 @@
 /**
  * @file Navbar.astro
  * @description Menú de navegación flotante estilo iOS Glassmorphism.
- * Incluye comportamiento Smart Nav (se oculta al bajar y reaparece al subir).
+ * Incluye comportamiento Smart Nav (se oculta al bajar y reaparece al subir)
+ * y resaltado de la sección activa mediante IntersectionObserver.
  */
 ---
 
@@ -10,82 +11,180 @@
   id="main-header" 
   class="fixed top-4 sm:top-6 left-1/2 -translate-x-1/2 z-50 w-auto max-w-[95vw] transition-all duration-300 ease-in-out"
 >
-  <nav class="inline-flex items-center gap-1 sm:gap-2 p-1.5 rounded-full bg-slate-950/40 backdrop-blur-xl backdrop-saturate-150 border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.37)] transition-all duration-300 hover:border-white/20 whitespace-nowrap">
+  <nav
+    aria-label="Navegación principal"
+    class="inline-flex items-center gap-0.5 sm:gap-2 p-1 sm:p-1.5 rounded-full bg-slate-950/40 backdrop-blur-xl backdrop-saturate-150 border border-white/10 shadow-[0_8px_32px_0_rgba(0,0,0,0.37)] transition-all duration-300 hover:border-white/20 whitespace-nowrap"
+  >
     
     <!-- Enlace 1: Inicio -->
     <a 
-      href="#inicio" 
-      class="px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-mono text-slate-300 hover:text-cyan-400 hover:bg-white/5 transition-all duration-200 whitespace-nowrap"
+      href="/#inicio"
+      data-nav-section="inicio"
+      class="inline-flex items-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-mono text-slate-300 hover:text-cyan-400 hover:bg-white/5 transition-all duration-200 whitespace-nowrap"
     >
       <span class="hidden sm:inline">// </span>inicio
     </a>
 
     <!-- Enlace 2: Proyectos -->
     <a 
-      href="#proyectos" 
-      class="px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-mono text-slate-300 hover:text-cyan-400 hover:bg-white/5 transition-all duration-200 whitespace-nowrap"
+      href="/#proyectos"
+      data-nav-section="proyectos"
+      class="inline-flex items-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-mono text-slate-300 hover:text-cyan-400 hover:bg-white/5 transition-all duration-200 whitespace-nowrap"
     >
       <span class="hidden sm:inline">// </span>proyectos
     </a>
 
     <!-- Enlace 3: Habilidades -->
     <a 
-      href="#habilidades" 
-      class="px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-mono text-slate-300 hover:text-cyan-400 hover:bg-white/5 transition-all duration-200 whitespace-nowrap"
+      href="/#habilidades"
+      data-nav-section="habilidades"
+      class="inline-flex items-center px-2 sm:px-3.5 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-mono text-slate-300 hover:text-cyan-400 hover:bg-white/5 transition-all duration-200 whitespace-nowrap"
     >
       <span class="hidden sm:inline">// </span>habilidades
     </a>
 
-    <!-- BOTÓN DE ENLACE AL CURRICULUM
-    -- Separador sutil de cristal --
-    <div class="w-px h-3.5 bg-white/10 mx-0.5 shrink-0" aria-hidden="true"></div>
+    <!-- Separador sutil de cristal -->
+    <div class="hidden min-[380px]:block w-px h-3.5 bg-white/10 mx-0.5 shrink-0" aria-hidden="true"></div>
 
-    -- Botón CV --
+    <!-- Botón CV -->
     <a 
       href="/cv.pdf" 
       target="_blank" 
       rel="noopener noreferrer" 
-      class="px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-mono font-medium text-cyan-300 bg-cyan-950/40 border border-cyan-500/30 hover:bg-cyan-900/50 hover:border-cyan-400 transition-all duration-200 shadow-[0_0_12px_rgba(6,182,212,0.12)] shrink-0 whitespace-nowrap"
+      aria-label="Abrir CV en PDF (nueva pestaña)"
+      class="inline-flex items-center px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-mono font-medium text-cyan-300 bg-cyan-500/10 border border-cyan-400/35 hover:bg-cyan-500/20 hover:border-cyan-300/60 hover:text-cyan-200 transition-colors duration-200 shrink-0 whitespace-nowrap"
     >
       CV ↗
     </a>
-     -->
 
   </nav>
 </header>
 
 <script>
+  const SECTION_IDS = ['inicio', 'proyectos', 'habilidades'];
+  const ACTIVE_CLASSES = ['bg-white/10', 'text-cyan-300'];
+  const INACTIVE_CLASSES = ['text-slate-300', 'hover:text-cyan-400', 'hover:bg-white/5'];
+
+  let navController: AbortController | null = null;
+  let sectionObserver: IntersectionObserver | null = null;
+
   const setupSmartNav = () => {
     const header = document.getElementById('main-header');
     if (!header) return;
 
-    let lastScrollY = window.scrollY;
-    const threshold = 8; // Umbral mínimo de scroll en px para activar la animación
+    // Limpia listeners y observadores previos antes de volver a registrarlos
+    navController?.abort();
+    navController = new AbortController();
+    sectionObserver?.disconnect();
+    sectionObserver = null;
 
-    window.addEventListener('scroll', () => {
-      const currentScrollY = window.scrollY;
-      const diff = currentScrollY - lastScrollY;
+    const navLinks = Array.from(
+      header.querySelectorAll<HTMLAnchorElement>('a[data-nav-section]')
+    );
+    const sections = SECTION_IDS
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    const activeIds = sections.map((section) => section.id);
+    const intersectingSections = new Set<string>();
 
-      // Si estamos en la zona superior de la página, mantener siempre visible
-      if (currentScrollY < 40) {
-        header.classList.remove('-translate-y-32', 'opacity-0', 'pointer-events-none');
-        lastScrollY = currentScrollY;
+    let currentActiveId: string | null | undefined = undefined;
+
+    const setActiveLink = (activeId: string | null) => {
+      if (activeId === currentActiveId) return;
+      currentActiveId = activeId;
+
+      navLinks.forEach((link) => {
+        const isActive = activeId !== null && link.dataset.navSection === activeId;
+        if (isActive) {
+          link.classList.remove(...INACTIVE_CLASSES);
+          link.classList.add(...ACTIVE_CLASSES);
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.classList.remove(...ACTIVE_CLASSES);
+          link.classList.add(...INACTIVE_CLASSES);
+          link.removeAttribute('aria-current');
+        }
+      });
+    };
+
+    const syncActiveSection = () => {
+      if (sections.length === 0) return;
+
+      const isAtBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 24;
+
+      if (isAtBottom) {
+        setActiveLink(sections[sections.length - 1].id);
         return;
       }
 
-      // Evitar micro-desplazamientos
-      if (Math.abs(diff) < threshold) return;
-
-      if (diff > 0) {
-        // Scroll HACIA ABAJO -> Ocultar la barra
-        header.classList.add('-translate-y-32', 'opacity-0', 'pointer-events-none');
-      } else {
-        // Scroll HACIA ARRIBA -> Mostrar la barra
-        header.classList.remove('-translate-y-32', 'opacity-0', 'pointer-events-none');
+      const activeId = activeIds.find((id) => intersectingSections.has(id));
+      if (activeId) {
+        setActiveLink(activeId);
       }
+    };
 
-      lastScrollY = currentScrollY;
-    }, { passive: true });
+    if (sections.length === 0) {
+      // En páginas sin esas secciones (como 404.astro) limpia cualquier estado activo
+      setActiveLink(null);
+    } else {
+      sectionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              intersectingSections.add(entry.target.id);
+            } else {
+              intersectingSections.delete(entry.target.id);
+            }
+          });
+
+          syncActiveSection();
+        },
+        {
+          // Franja superior-media del viewport para evitar problemas con secciones altas como #proyectos
+          rootMargin: '-20% 0px -55% 0px',
+          threshold: 0,
+        }
+      );
+
+      sections.forEach((section) => sectionObserver?.observe(section));
+      syncActiveSection();
+    }
+
+    let lastScrollY = window.scrollY;
+    const threshold = 8; // Umbral mínimo de scroll en px para activar la animación
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        syncActiveSection();
+
+        const currentScrollY = window.scrollY;
+        const diff = currentScrollY - lastScrollY;
+
+        // Si estamos en la zona superior de la página, mantener siempre visible
+        if (currentScrollY < 40) {
+          header.classList.remove('-translate-y-32', 'opacity-0', 'pointer-events-none');
+          lastScrollY = currentScrollY;
+          return;
+        }
+
+        // Evitar micro-desplazamientos
+        if (Math.abs(diff) < threshold) return;
+
+        if (diff > 0) {
+          // Scroll HACIA ABAJO -> Ocultar la barra
+          header.classList.add('-translate-y-32', 'opacity-0', 'pointer-events-none');
+        } else {
+          // Scroll HACIA ARRIBA -> Mostrar la barra
+          header.classList.remove('-translate-y-32', 'opacity-0', 'pointer-events-none');
+        }
+
+        lastScrollY = currentScrollY;
+      },
+      { passive: true, signal: navController.signal }
+    );
   };
 
   // Inicialización directa al cargar el módulo y soporte para Astro View Transitions

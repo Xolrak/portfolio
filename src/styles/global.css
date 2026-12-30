@@ -1,12 +1,17 @@
 @import "tailwindcss";
 
-/* Tipografías globales */
-body {
-  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+/* Tokens tipográficos globales (Tailwind v4) */
+@theme {
+  --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
-.font-mono {
-  font-family: 'JetBrains Mono', monospace;
+/* Foco visible global para enlaces (navegación por teclado) */
+@layer base {
+  a:focus-visible {
+    outline: 2px solid var(--color-cyan-400);
+    outline-offset: 2px;
+  }
 }
 
 /* Animación en cascada para la carga de componentes */
@@ -22,7 +27,7 @@ body {
 }
 
 .animate-cascade {
-  animation: fadeInCascade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeInCascade 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   opacity: 0;
 }
 
@@ -43,7 +48,10 @@ body {
   -webkit-backdrop-filter: blur(8px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Hover variante Cian (Proyectos Activos & Habilidades) */
@@ -60,4 +68,21 @@ body {
   border-color: rgba(236, 72, 153, 0.45);
   box-shadow: 0 4px 12px -2px rgba(236, 72, 153, 0.12),
               0 0 8px 0 rgba(236, 72, 153, 0.10);
+}
+
+/* Accesibilidad: desactiva animaciones y movimiento suave si el usuario lo prefiere */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-cascade {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .animate-pulse {
+    animation: none;
+  }
 }
