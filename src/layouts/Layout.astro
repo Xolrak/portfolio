@@ -1,124 +1,186 @@
 ---
-/**
- * @file Layout.astro
- * @description Componente de plantilla base (Root Layout). Define la estructura HTML5,
- * importación de tipografías globales (Space Grotesk & JetBrains Mono), animaciones
- * globales en CSS y la inicialización del fondo interactivo con particles.js.
- * 
- * @module Layouts/Layout
- * @exports Component
- */
-
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
+import { PROFILE } from '../data/portfolio';
 
 interface Props {
-    title?: string;
-    description?: string;
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  ogImage?: string;
+  noindex?: boolean;
 }
 
+const siteUrl = Astro.site?.origin ?? 'https://carloscasta.vercel.app';
 const {
-    title = 'Carlos Castañeda | Full Stack developer',
-    description = 'Portfolio de Carlos Castañeda, desarrollador Full Stack especializado en construir aplicaciones web integrales, APIs robustas, bases de datos e interfaces eficientes.',
+  title = `${PROFILE.name} — ${PROFILE.role}`,
+  description = PROFILE.summary,
+  canonicalPath = '/',
+  ogImage = '/og-image.png',
+  noindex = false,
 } = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
+const ogImageUrl = new URL(ogImage, siteUrl).toString();
 ---
 
 <!doctype html>
-<html lang="es" class="scroll-smooth">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <meta name="generator" content={Astro.generator} />
-        <meta name="description" content={description} />
-        <title>{title}</title>
-        
-        <!-- Recurso tipográfico: Space Grotesk (Cuerpo) + JetBrains Mono (Consola/Code) -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link 
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" 
-          rel="stylesheet"
-        >
-        
-        <!-- Carga diferida de la librería oficial de particles.js por CDN seguro -->
-        <script is:inline defer src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-    </head>
-    <body class="bg-[#0b0c10] text-slate-100 min-h-screen antialiased relative selection:bg-cyan-500 selection:text-slate-950 font-sans">
-        
-        <!-- Navbar Flotante -->
-        <Navbar />
-        
-        <!-- Contenedor del lienzo interactivo para el fondo de partículas -->
-        <div id="particles-js" class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{title}</title>
 
-        <!-- Capa contenedora del contenido visible principal -->
-        <div class="relative z-10">
-            <slot />
-        </div>
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImageUrl} />
 
-        <!-- Script de inicialización: Preset NASA adaptado para captura de ventana global -->
-        <script is:inline>
-            const initParticles = () => {
-                // Respeta la preferencia del sistema de movimiento reducido
-                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    return;
-                }
+    <!-- Anti-FOUC: aplica el tema guardado antes del primer pintado (dark por defecto) -->
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          document.documentElement.setAttribute(
+            'data-theme',
+            saved === 'light' ? 'light' : 'dark'
+          );
+        } catch {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
 
-                if (typeof particlesJS !== 'undefined') {
-                    // Ajuste dinámico optimizado: 35 partículas en móviles, 75 en escritorio
-                    const isMobile = window.innerWidth < 768;
-                    const particleCount = isMobile ? 35 : 75;
-                
-                    particlesJS('particles-js', {
-                        "particles": {
-                            "number": { 
-                                "value": particleCount, 
-                                "density": { "enable": true, "value_area": 800 } 
-                            },
-                            "color": { "value": "#ffffff" },
-                            "shape": { "type": "circle", "stroke": { "width": 0, "color": "#000000" } },
-                            "opacity": { 
-                                "value": 1, 
-                                "random": true, 
-                                "anim": { "enable": true, "speed": 1, "opacity_min": 0, "sync": false } 
-                            },
-                            "size": { "value": 3, "random": true, "anim": { "enable": false } },
-                            "line_linked": { "enable": false },
-                            "move": { 
-                                "enable": true, 
-                                "speed": 1, 
-                                "direction": "none", 
-                                "random": true, 
-                                "straight": false, 
-                                "out_mode": "out", 
-                                "bounce": false 
-                            }
-                        },
-                        "interactivity": {
-                            "detect_on": "window",
-                            "events": {
-                                "onhover": { "enable": true, "mode": "bubble" },
-                                "onclick": { "enable": true, "mode": "repulse" },
-                                "resize": true
-                            },
-                            "modes": {
-                                "bubble": { "distance": 250, "size": 0, "duration": 2, "opacity": 0, "speed": 3 },
-                                "repulse": { "distance": 400, "duration": 0.4 }
-                            }
-                        },
-                        "retina_detect": true
-                    });
-                }
-            };
-        
-            // Espera a que el script diferido (defer) haya cargado antes de inicializar
-            if (typeof particlesJS !== 'undefined') {
-                initParticles();
-            } else {
-                window.addEventListener('DOMContentLoaded', initParticles);
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        name: PROFILE.name,
+        jobTitle: PROFILE.role,
+        url: `${siteUrl}/`,
+        sameAs: [PROFILE.githubUrl],
+      })}
+    />
+
+    <script
+      is:inline
+      defer
+      crossorigin="anonymous"
+      src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"
+    ></script>
+  </head>
+  <body class="min-h-screen antialiased relative font-sans selection:bg-accent selection:text-accent-contrast">
+    <!-- Halo radial ambiental sutil para dar profundidad al glassmorphism -->
+    <div class="ambient-backdrop fixed inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
+
+    <!-- Lienzo de partículas sutil -->
+    <div id="particles-js" class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
+
+    <Navbar />
+
+    <div class="relative z-10 flex min-h-screen flex-col">
+      <div class="flex-1">
+        <slot />
+      </div>
+    </div>
+
+    <script is:inline>
+      const getParticleColor = () =>
+        document.documentElement.getAttribute('data-theme') === 'light'
+          ? '#0f172a'
+          : '#f1f5f9';
+
+      const destroyParticles = () => {
+        if (window.pJSDom && window.pJSDom.length > 0) {
+          window.pJSDom.forEach((instance) => {
+            if (instance?.pJS?.fn?.vendors?.destroypJS) {
+              instance.pJS.fn.vendors.destroypJS();
             }
-            document.addEventListener('astro:page-load', initParticles);
-        </script>
-    </body>
+          });
+          window.pJSDom = [];
+        }
+        const container = document.getElementById('particles-js');
+        if (container) container.innerHTML = '';
+      };
+
+      const initParticles = () => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          destroyParticles();
+          return;
+        }
+        if (typeof particlesJS === 'undefined') return;
+
+        destroyParticles();
+
+        const isMobile = window.innerWidth < 768;
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+        particlesJS('particles-js', {
+          particles: {
+            number: {
+              value: isMobile ? 22 : 44,
+              density: { enable: true, value_area: 900 },
+            },
+            color: { value: getParticleColor() },
+            shape: { type: 'circle' },
+            opacity: {
+              value: isLight ? 0.16 : 0.24,
+              random: true,
+              anim: { enable: false },
+            },
+            size: {
+              value: 2,
+              random: true,
+              anim: { enable: false },
+            },
+            line_linked: { enable: false },
+            move: {
+              enable: true,
+              speed: 0.45,
+              direction: 'none',
+              random: true,
+              straight: false,
+              out_mode: 'out',
+              bounce: false,
+            },
+          },
+          interactivity: {
+            detect_on: 'canvas',
+            events: {
+              onhover: { enable: false },
+              onclick: { enable: false },
+              resize: true,
+            },
+          },
+          retina_detect: true,
+        });
+      };
+
+      if (typeof particlesJS !== 'undefined') {
+        initParticles();
+      } else {
+        window.addEventListener('DOMContentLoaded', initParticles);
+      }
+
+      window.addEventListener('theme-change', initParticles);
+      document.addEventListener('astro:page-load', initParticles);
+    </script>
+  </body>
 </html>

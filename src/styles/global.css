@@ -1,88 +1,137 @@
 @import "tailwindcss";
 
-/* Tokens tipográficos globales (Tailwind v4) */
 @theme {
-  --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-status-active: var(--status-active);
 }
 
-/* Foco visible global para enlaces (navegación por teclado) */
+:root {
+  color-scheme: dark;
+  --bg: #090b10;
+  --surface: rgba(17, 22, 33, 0.58);
+  --surface-hover: rgba(23, 30, 46, 0.72);
+  --border: rgba(255, 255, 255, 0.10);
+  --border-hover: rgba(56, 189, 248, 0.35);
+  --glass-highlight: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.32);
+  --ambient-glow: rgba(56, 189, 248, 0.11);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-contrast: #090b10;
+  --status-active: #34d399;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f4f0;
+  --surface: rgba(255, 255, 255, 0.68);
+  --surface-hover: rgba(255, 255, 255, 0.86);
+  --border: rgba(15, 23, 42, 0.09);
+  --border-hover: rgba(194, 65, 12, 0.35);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+  --ambient-glow: rgba(249, 115, 22, 0.24);
+  --text: #0f172a;
+  --text-muted: #475569;
+  --accent: #c2410c;
+  --accent-contrast: #ffffff;
+  --status-active: #059669;
+}
+
 @layer base {
-  a:focus-visible {
-    outline: 2px solid var(--color-cyan-400);
-    outline-offset: 2px;
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 }
 
-/* Animación en cascada para la carga de componentes */
-@keyframes fadeInCascade {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-cascade {
-  animation: fadeInCascade 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  opacity: 0;
-}
-
-/* Ocultación de barras de scroll en contenedores con carrusel */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Base común Glassmorphism (Apple Liquid Glass) */
-.glass-card,
-.glass-card-pink {
-  background-color: rgba(13, 13, 21, 0.35);
-  backdrop-filter: blur(8px) saturate(160%);
-  -webkit-backdrop-filter: blur(8px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+.glass-panel {
+  background-color: var(--surface);
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
   transition:
-    background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
 }
 
-/* Hover variante Cian (Proyectos Activos & Habilidades) */
-.glass-card:hover {
-  background-color: rgba(13, 13, 21, 0.5);
-  border-color: rgba(6, 182, 212, 0.45);
-  box-shadow: 0 4px 12px -2px rgba(6, 182, 212, 0.12),
-              0 0 8px 0 rgba(6, 182, 212, 0.10);
+@media (min-width: 640px) {
+  .glass-panel {
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+  }
 }
 
-/* Hover variante Rosa (Proyectos Concluidos) */
-.glass-card-pink:hover {
-  background-color: rgba(20, 13, 21, 0.55);
-  border-color: rgba(236, 72, 153, 0.45);
-  box-shadow: 0 4px 12px -2px rgba(236, 72, 153, 0.12),
-              0 0 8px 0 rgba(236, 72, 153, 0.10);
+.glass-panel-interactive:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
 }
 
-/* Accesibilidad: desactiva animaciones y movimiento suave si el usuario lo prefiere */
+.ambient-backdrop {
+  background:
+    radial-gradient(60% 45% at 50% 0%, var(--ambient-glow), transparent 72%),
+    radial-gradient(40% 35% at 85% 25%, var(--ambient-glow), transparent 75%);
+}
+
+/* Transición de entrada progresiva controlada por IntersectionObserver */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible,
+.reveal:focus-within {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .animate-cascade {
-    animation: none;
-    opacity: 1;
+  body,
+  .glass-panel {
+    transition: none;
+  }
+
+  .glass-panel-interactive:hover {
     transform: none;
   }
 
-  .animate-pulse {
-    animation: none;
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
