@@ -43,6 +43,12 @@ const personJsonLd = JSON.stringify({
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
+    {canonicalPath === '/' && !noindex && (
+      <meta
+        name="google-site-verification"
+        content="MhttmxmNOGIIIND8Yskf2GfSPBsdaXU9y7oXZ-Dy2GU"
+      />
+    )}
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={canonicalUrl} />}
     {noindex && <meta name="robots" content="noindex" />}
