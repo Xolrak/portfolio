@@ -8,6 +8,7 @@ interface Props {
   description?: string;
   canonicalPath?: string;
   ogImage?: string;
+  ogImageAlt?: string;
   noindex?: boolean;
 }
 
@@ -17,11 +18,22 @@ const {
   description = PROFILE.summary,
   canonicalPath = '/',
   ogImage = '/og-image.png',
+  ogImageAlt = `${PROFILE.name} — ${PROFILE.role}`,
   noindex = false,
 } = Astro.props;
 
 const canonicalUrl = new URL(canonicalPath, siteUrl).toString();
 const ogImageUrl = new URL(ogImage, siteUrl).toString();
+const fontsHref =
+  'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
+const personJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: PROFILE.name,
+  jobTitle: PROFILE.role,
+  url: `${siteUrl}/`,
+  sameAs: [PROFILE.githubUrl],
+}).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -32,22 +44,29 @@ const ogImageUrl = new URL(ogImage, siteUrl).toString();
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
     {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content={PROFILE.name} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <!-- Anti-FOUC: aplica el tema guardado antes del primer pintado (dark por defecto) -->
+    <!-- Anti-FOUC: marca soporte JS y aplica el tema guardado antes del primer pintado (dark por defecto) -->
     <script is:inline>
       (() => {
+        document.documentElement.classList.add('has-js');
         try {
           const saved = localStorage.getItem('theme');
           document.documentElement.setAttribute(
@@ -60,127 +79,173 @@ const ogImageUrl = new URL(ogImage, siteUrl).toString();
       })();
     </script>
 
+    <!-- Carga no bloqueante de Google Fonts con respaldo sin JS -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href={fontsHref} />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
+      href={fontsHref}
+      media="print"
+      onload="this.onload=null;this.media='all'"
     />
+    <noscript>
+      <link rel="stylesheet" href={fontsHref} />
+    </noscript>
 
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'Person',
-        name: PROFILE.name,
-        jobTitle: PROFILE.role,
-        url: `${siteUrl}/`,
-        sameAs: [PROFILE.githubUrl],
-      })}
-    />
-
-    <script
-      is:inline
-      defer
-      crossorigin="anonymous"
-      src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"
-    ></script>
+    {!noindex && <script type="application/ld+json" set:html={personJsonLd} />}
   </head>
   <body class="min-h-screen antialiased relative font-sans selection:bg-accent selection:text-accent-contrast">
+    <a
+      href="#contenido-principal"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-xl focus:bg-accent focus:px-4 focus:py-2 focus:font-mono focus:text-sm focus:font-medium focus:text-accent-contrast"
+    >
+      Saltar al contenido
+    </a>
+
     <!-- Halo radial ambiental sutil para dar profundidad al glassmorphism -->
     <div class="ambient-backdrop fixed inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
 
-    <!-- Lienzo de partículas sutil -->
+    <!-- Lienzo de partículas sutil (activo en todos los dispositivos salvo reducción de movimiento o ahorro de datos) -->
     <div id="particles-js" class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true"></div>
 
     <Navbar />
 
     <div class="relative z-10 flex min-h-screen flex-col">
-      <div class="flex-1">
+      <div class="flex-1 flex flex-col">
         <slot />
       </div>
     </div>
 
     <script is:inline>
-      const getParticleColor = () =>
-        document.documentElement.getAttribute('data-theme') === 'light'
-          ? '#0f172a'
-          : '#f1f5f9';
+      (() => {
+        if (window.__particlesControllerBound) return;
+        window.__particlesControllerBound = true;
 
-      const destroyParticles = () => {
-        if (window.pJSDom && window.pJSDom.length > 0) {
-          window.pJSDom.forEach((instance) => {
-            if (instance?.pJS?.fn?.vendors?.destroypJS) {
-              instance.pJS.fn.vendors.destroypJS();
-            }
+        const PARTICLES_SRC = 'https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js';
+        const PARTICLES_SRI =
+          'sha384-d+UOwmNNIC7V4izkTAKSXzWhjC2GxiS9PTykO1XdOPC3nc2z65UOS7SP6QdKPA70';
+        const desktopQuery = window.matchMedia('(min-width: 768px)');
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let particlesScriptPromise = null;
+
+        const shouldDisableParticles = () =>
+          reducedMotionQuery.matches || navigator.connection?.saveData === true;
+
+        const getParticleColor = () =>
+          document.documentElement.getAttribute('data-theme') === 'light'
+            ? '#0f172a'
+            : '#f1f5f9';
+
+        const destroyParticles = () => {
+          if (window.pJSDom && window.pJSDom.length > 0) {
+            window.pJSDom.forEach((instance) => {
+              if (instance?.pJS?.fn?.vendors?.destroypJS) {
+                instance.pJS.fn.vendors.destroypJS();
+              }
+            });
+            window.pJSDom = [];
+          }
+          const container = document.getElementById('particles-js');
+          if (container) container.innerHTML = '';
+        };
+
+        const loadParticlesScript = () => {
+          if (typeof particlesJS !== 'undefined') return Promise.resolve();
+          if (particlesScriptPromise) return particlesScriptPromise;
+
+          particlesScriptPromise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = PARTICLES_SRC;
+            script.async = true;
+            script.crossOrigin = 'anonymous';
+            script.integrity = PARTICLES_SRI;
+            script.onload = () => resolve();
+            script.onerror = () => {
+              particlesScriptPromise = null;
+              reject(new Error('No se pudo cargar particles.js'));
+            };
+            document.head.appendChild(script);
           });
-          window.pJSDom = [];
-        }
-        const container = document.getElementById('particles-js');
-        if (container) container.innerHTML = '';
-      };
 
-      const initParticles = () => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return particlesScriptPromise;
+        };
+
+        const initParticles = async () => {
+          if (shouldDisableParticles()) {
+            destroyParticles();
+            return;
+          }
+
+          try {
+            await loadParticlesScript();
+          } catch {
+            return;
+          }
+
+          if (shouldDisableParticles() || typeof particlesJS === 'undefined') {
+            destroyParticles();
+            return;
+          }
+
           destroyParticles();
-          return;
+
+          const isDesktop = desktopQuery.matches;
+          const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+          particlesJS('particles-js', {
+            particles: {
+              number: {
+                value: isDesktop ? 44 : 18,
+                density: { enable: true, value_area: 900 },
+              },
+              color: { value: getParticleColor() },
+              shape: { type: 'circle' },
+              opacity: {
+                value: isLight ? 0.16 : 0.24,
+                random: true,
+                anim: { enable: false },
+              },
+              size: {
+                value: 2,
+                random: true,
+                anim: { enable: false },
+              },
+              line_linked: { enable: false },
+              move: {
+                enable: true,
+                speed: 0.45,
+                direction: 'none',
+                random: true,
+                straight: false,
+                out_mode: 'out',
+                bounce: false,
+              },
+            },
+            interactivity: {
+              detect_on: 'canvas',
+              events: {
+                onhover: { enable: false },
+                onclick: { enable: false },
+                resize: true,
+              },
+            },
+            retina_detect: isDesktop,
+          });
+        };
+
+        if (document.readyState === 'loading') {
+          window.addEventListener('DOMContentLoaded', initParticles, { once: true });
+        } else {
+          initParticles();
         }
-        if (typeof particlesJS === 'undefined') return;
 
-        destroyParticles();
-
-        const isMobile = window.innerWidth < 768;
-        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-
-        particlesJS('particles-js', {
-          particles: {
-            number: {
-              value: isMobile ? 22 : 44,
-              density: { enable: true, value_area: 900 },
-            },
-            color: { value: getParticleColor() },
-            shape: { type: 'circle' },
-            opacity: {
-              value: isLight ? 0.16 : 0.24,
-              random: true,
-              anim: { enable: false },
-            },
-            size: {
-              value: 2,
-              random: true,
-              anim: { enable: false },
-            },
-            line_linked: { enable: false },
-            move: {
-              enable: true,
-              speed: 0.45,
-              direction: 'none',
-              random: true,
-              straight: false,
-              out_mode: 'out',
-              bounce: false,
-            },
-          },
-          interactivity: {
-            detect_on: 'canvas',
-            events: {
-              onhover: { enable: false },
-              onclick: { enable: false },
-              resize: true,
-            },
-          },
-          retina_detect: true,
-        });
-      };
-
-      if (typeof particlesJS !== 'undefined') {
-        initParticles();
-      } else {
-        window.addEventListener('DOMContentLoaded', initParticles);
-      }
-
-      window.addEventListener('theme-change', initParticles);
-      document.addEventListener('astro:page-load', initParticles);
+        desktopQuery.addEventListener('change', initParticles);
+        reducedMotionQuery.addEventListener('change', initParticles);
+        navigator.connection?.addEventListener?.('change', initParticles);
+        window.addEventListener('theme-change', initParticles);
+        document.addEventListener('astro:page-load', initParticles);
+      })();
     </script>
   </body>
 </html>

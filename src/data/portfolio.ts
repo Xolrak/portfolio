@@ -14,7 +14,6 @@ export interface SkillGroup {
 
 export const PROFILE = {
   name: 'Carlos Castañeda',
-  shortName: 'carlos.casta',
   role: 'Desarrollador Full Stack',
   headline: 'Carlos Castañeda',
   summary:

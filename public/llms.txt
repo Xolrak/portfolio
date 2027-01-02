@@ -1,0 +1,20 @@
+# Carlos Castañeda — Desarrollador Full Stack
+
+> Desarrollo backend, APIs y aplicaciones web desde Valencia. Enfocado en arquitectura limpia, bases de datos y herramientas prácticas.
+
+## Enlaces principales
+- [Portfolio](https://carloscasta.vercel.app/): Página principal con proyectos seleccionados y stack técnico.
+- [CV en PDF](https://carloscasta.vercel.app/cv.pdf): Currículum actualizado.
+- [GitHub](https://github.com/Xolrak): Repositorios públicos y código fuente.
+- Contacto: carloscasta.dev@gmail.com
+
+## Proyectos destacados
+- [Deal Game Alert](https://github.com/Xolrak/Deal-Game-Alert): Bot automatizado para la monitorización y notificación de ofertas de videojuegos en tiempo real. Stack: Python, SQLite. Estado: Activo.
+- [Roig Arena — Sistema de tickets](https://github.com/Xolrak/Roig-Arena): Aplicación para la simulación y gestión integral de compra de entradas (2º DAW). Stack: PHP / Laravel, MySQL, Docker.
+- [Smart Nav Scroll](https://github.com/Xolrak/Smart-Nav-Scroll): Plugin ligero para WordPress que oculta y muestra la navegación según la dirección del scroll. Stack: WordPress, JavaScript.
+- [Feria VLC](https://github.com/Xolrak/feria_vlc): Sistema de gestión y consulta de eventos para la Feria de Valencia (1º DAW). Stack: Python, MJML, MySQL, Docker.
+
+## Stack principal
+- **Backend:** Python, PHP / Laravel, Java, Scripting (Bash / PowerShell)
+- **Bases de Datos:** PostgreSQL, MySQL, SQLite
+- **DevOps & Tools:** Docker / Contenedores, Git / GitHub Actions, Linux

@@ -37,15 +37,15 @@
   --surface: rgba(255, 255, 255, 0.68);
   --surface-hover: rgba(255, 255, 255, 0.86);
   --border: rgba(15, 23, 42, 0.09);
-  --border-hover: rgba(194, 65, 12, 0.35);
+  --border-hover: rgba(154, 52, 18, 0.35);
   --glass-highlight: rgba(255, 255, 255, 0.85);
   --glass-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
   --ambient-glow: rgba(249, 115, 22, 0.24);
   --text: #0f172a;
   --text-muted: #475569;
-  --accent: #c2410c;
+  --accent: #9a3412;
   --accent-contrast: #ffffff;
-  --status-active: #059669;
+  --status-active: #047857;
 }
 
 @layer base {
@@ -69,39 +69,43 @@
   }
 }
 
-.glass-panel {
-  background-color: var(--surface);
-  backdrop-filter: blur(8px) saturate(140%);
-  -webkit-backdrop-filter: blur(8px) saturate(140%);
-  border: 1px solid var(--border);
-  box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
-  transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    transform 0.25s ease;
-}
-
-@media (min-width: 640px) {
+@layer components {
   .glass-panel {
-    backdrop-filter: blur(14px) saturate(150%);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    background-color: var(--surface);
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
+    backdrop-filter: blur(8px) saturate(140%);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  @media (min-width: 640px) {
+    .glass-panel {
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      backdrop-filter: blur(14px) saturate(150%);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .glass-panel-interactive:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+  }
+
+  .ambient-backdrop {
+    background:
+      radial-gradient(60% 45% at 50% 0%, var(--ambient-glow), transparent 72%),
+      radial-gradient(40% 35% at 85% 25%, var(--ambient-glow), transparent 75%);
   }
 }
 
-.glass-panel-interactive:hover {
-  background-color: var(--surface-hover);
-  border-color: var(--border-hover);
-  transform: translateY(-2px);
-}
-
-.ambient-backdrop {
-  background:
-    radial-gradient(60% 45% at 50% 0%, var(--ambient-glow), transparent 72%),
-    radial-gradient(40% 35% at 85% 25%, var(--ambient-glow), transparent 75%);
-}
-
-/* Transición de entrada progresiva controlada por IntersectionObserver */
-.reveal {
+/* Transición de entrada progresiva controlada por IntersectionObserver (solo con JS activo) */
+html.has-js .reveal {
   opacity: 0;
   transform: translateY(18px);
   transition:
@@ -109,8 +113,8 @@
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 
-.reveal.is-visible,
-.reveal:focus-within {
+html.has-js .reveal.is-visible,
+html.has-js .reveal:focus-within {
   opacity: 1;
   transform: translateY(0);
 }
@@ -129,7 +133,7 @@
     transform: none;
   }
 
-  .reveal {
+  html.has-js .reveal {
     opacity: 1;
     transform: none;
     transition: none;

@@ -10,7 +10,11 @@ const getProjectColSpan = (index: number) => {
 ---
 
 <Layout>
-  <main class="mx-auto max-w-5xl px-5">
+  <main
+    id="contenido-principal"
+    tabindex="-1"
+    class="mx-auto w-full max-w-5xl px-5 focus:outline-none"
+  >
     <!-- Acto 1: Hero con efecto asomo en móvil y pantalla completa en escritorio -->
     <section
       id="inicio"
@@ -27,17 +31,18 @@ const getProjectColSpan = (index: number) => {
         <div class="flex flex-wrap items-center gap-3.5">
           <a
             href="#proyectos"
-            class="inline-flex items-center justify-center rounded-xl bg-accent px-5 py-2.5 font-mono text-sm font-medium text-accent-contrast hover:opacity-90 transition-opacity"
+            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-5 py-2.5 font-mono text-sm font-medium text-accent-contrast hover:opacity-90 transition-opacity"
           >
-            Ver proyectos →
+            Ver proyectos <span aria-hidden="true">→</span>
           </a>
           <a
             href={PROFILE.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="glass-panel glass-panel-interactive inline-flex items-center justify-center rounded-xl px-5 py-2.5 font-mono text-sm text-text"
+            class="glass-panel glass-panel-interactive inline-flex items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 font-mono text-sm text-text"
           >
-            GitHub ↗
+            GitHub <span aria-hidden="true">↗</span>
+            <span class="sr-only"> (abre en nueva pestaña)</span>
           </a>
         </div>
       </div>
@@ -46,7 +51,7 @@ const getProjectColSpan = (index: number) => {
         href="#proyectos"
         class="hidden lg:inline-flex absolute bottom-8 left-0 items-center gap-2 font-mono text-xs text-text-muted hover:text-accent transition-colors"
       >
-        Scroll ↓
+        Scroll <span aria-hidden="true">↓</span>
       </a>
     </section>
 
@@ -68,13 +73,7 @@ const getProjectColSpan = (index: number) => {
               class={`reveal flex ${getProjectColSpan(index)}`}
               style={`--reveal-delay: ${index * 110}ms;`}
             >
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Ver código de ${project.title} en GitHub`}
-                class="glass-panel glass-panel-interactive group w-full rounded-2xl p-6 sm:p-7 flex flex-col justify-between"
-              >
+              <article class="relative glass-panel glass-panel-interactive group w-full rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
                 <div>
                   <div class="mb-5 flex items-center justify-between gap-4 font-mono text-xs">
                     <div class="flex items-center gap-2.5 min-w-0">
@@ -104,7 +103,15 @@ const getProjectColSpan = (index: number) => {
                       isFeatured ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'
                     }`}
                   >
-                    {project.title}
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="after:absolute after:inset-0 after:rounded-2xl after:content-['']"
+                    >
+                      {project.title}
+                      <span class="sr-only"> (ver código en GitHub, abre en nueva pestaña)</span>
+                    </a>
                   </h3>
 
                   <p class="text-sm sm:text-base leading-relaxed text-text-muted mb-6">
@@ -122,19 +129,19 @@ const getProjectColSpan = (index: number) => {
                     {project.tags.join(' · ')}
                   </p>
                 )}
-              </a>
+              </article>
             </div>
           );
         })}
       </div>
     </section>
 
-    <!-- Acto 3: Habilidades + Footer en un mismo bloque de pantalla completa -->
+    <!-- Acto 3: Habilidades (complementado en el viewport por el footer landmark fuera de <main>) -->
     <section
       id="habilidades"
-      class="reveal scroll-mt-0 min-h-[100svh] flex flex-col justify-between pt-24 pb-10"
+      class="reveal scroll-mt-0 min-h-[calc(100svh-7rem)] sm:min-h-[calc(100svh-5.5rem)] flex flex-col justify-center pt-24 pb-8"
     >
-      <div class="my-auto py-8">
+      <div class="py-8">
         <div class="mb-6 flex items-baseline justify-between gap-4">
           <h2 class="text-2xl font-semibold tracking-tight text-text">Habilidades técnicas</h2>
           <span class="font-mono text-xs text-text-muted">Stack principal</span>
@@ -153,41 +160,44 @@ const getProjectColSpan = (index: number) => {
           ))}
         </dl>
       </div>
-
-      <!-- Footer integrado en el Acto 3 -->
-      <footer class="border-t border-border pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-text-muted">
-        <p class="font-mono text-xs">
-          © {new Date().getFullYear()} {PROFILE.name} <span class="text-text-muted/70">· v2</span>
-        </p>
-
-        <div class="flex flex-wrap gap-6 font-mono text-xs">
-          <a
-            href={PROFILE.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-accent transition-colors"
-          >
-            GitHub ↗
-          </a>
-          <a
-            href={`mailto:${PROFILE.email}`}
-            class="hover:text-accent transition-colors"
-          >
-            Email ↗
-          </a>
-          <a
-            href={PROFILE.cvUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Abrir CV en PDF (nueva pestaña)"
-            class="hover:text-accent transition-colors"
-          >
-            CV ↗
-          </a>
-        </div>
-      </footer>
     </section>
   </main>
+
+  <!-- Landmark contentinfo fuera de <main> -->
+  <footer class="mx-auto w-full max-w-5xl px-5 pb-10 text-text-muted">
+    <div class="border-t border-border pt-6 sm:pt-8 flex flex-col-reverse items-center text-center gap-4 sm:flex-row sm:items-center sm:justify-between sm:text-left">
+      <p class="font-mono text-xs">
+        © {new Date().getFullYear()} {PROFILE.name} <span>· v2</span>
+      </p>
+
+      <div class="flex flex-wrap justify-center sm:justify-start gap-6 font-mono text-xs">
+        <a
+          href={PROFILE.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-accent transition-colors"
+        >
+          GitHub <span aria-hidden="true">↗</span>
+          <span class="sr-only"> (abre en nueva pestaña)</span>
+        </a>
+        <a
+          href={`mailto:${PROFILE.email}`}
+          class="hover:text-accent transition-colors"
+        >
+          Email <span aria-hidden="true">↗</span>
+        </a>
+        <a
+          href={PROFILE.cvUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Abrir CV en PDF (nueva pestaña)"
+          class="hover:text-accent transition-colors"
+        >
+          CV <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </footer>
 </Layout>
 
 <script>
@@ -195,11 +205,13 @@ const getProjectColSpan = (index: number) => {
   const SCROLL_DURATION = 800;
   const SCROLL_COOLDOWN = 120;
   const WHEEL_THRESHOLD = 18;
+  const WHEEL_IDLE_MS = 160;
 
   let revealObserver: IntersectionObserver | null = null;
   let scrollController: AbortController | null = null;
   let activeRafId: number | null = null;
   let cooldownTimer: number | null = null;
+  let wheelIdleTimer: number | null = null;
 
   const easeInOutCubic = (t: number) =>
     t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -248,6 +260,10 @@ const getProjectColSpan = (index: number) => {
         window.clearTimeout(cooldownTimer);
         cooldownTimer = null;
       }
+      if (wheelIdleTimer !== null) {
+        window.clearTimeout(wheelIdleTimer);
+        wheelIdleTimer = null;
+      }
     };
 
     cancelScrollAnimation();
@@ -255,16 +271,44 @@ const getProjectColSpan = (index: number) => {
     const sections = ACT_IDS
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
+    const footer = document.querySelector<HTMLElement>('footer');
 
     if (sections.length < 2) return;
 
     let isAnimating = false;
+    let isInertiaLocked = false;
+    let lastWheelAbs = 0;
 
-    const isDesktopSnapEnabled = () =>
-      window.innerWidth >= 1024 &&
-      window.innerHeight >= 700 &&
-      sections.every((section) => section.scrollHeight <= window.innerHeight + 24) &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scheduleInertiaUnlock = () => {
+      if (wheelIdleTimer !== null) {
+        window.clearTimeout(wheelIdleTimer);
+      }
+      wheelIdleTimer = window.setTimeout(() => {
+        if (!isAnimating) {
+          isInertiaLocked = false;
+          lastWheelAbs = 0;
+        }
+        wheelIdleTimer = null;
+      }, WHEEL_IDLE_MS);
+    };
+
+    const isDesktopSnapEnabled = () => {
+      if (
+        window.innerWidth < 1024 ||
+        window.innerHeight < 700 ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        return false;
+      }
+
+      const lastSection = sections[sections.length - 1];
+      const lastActHeight = lastSection.scrollHeight + (footer?.offsetHeight ?? 0);
+
+      return (
+        sections.slice(0, -1).every((section) => section.scrollHeight <= window.innerHeight + 24) &&
+        lastActHeight <= window.innerHeight + 24
+      );
+    };
 
     const getCurrentSectionIndex = () => {
       const currentY = window.scrollY;
@@ -286,7 +330,7 @@ const getProjectColSpan = (index: number) => {
       const startY = window.scrollY;
       const distance = targetY - startY;
 
-      if (Math.abs(distance) < 2) return;
+      if (Math.abs(distance) < 2) return false;
 
       isAnimating = true;
       const startTime = performance.now();
@@ -308,18 +352,27 @@ const getProjectColSpan = (index: number) => {
           cooldownTimer = window.setTimeout(() => {
             isAnimating = false;
             cooldownTimer = null;
+            if (wheelIdleTimer === null) {
+              isInertiaLocked = false;
+              lastWheelAbs = 0;
+            }
           }, SCROLL_COOLDOWN);
         }
       };
 
       activeRafId = requestAnimationFrame(step);
+      return true;
     };
 
     const moveByDirection = (direction: 1 | -1) => {
       const currentIndex = getCurrentSectionIndex();
       const nextIndex = Math.max(0, Math.min(sections.length - 1, currentIndex + direction));
-      if (nextIndex === currentIndex) return;
-      animateScrollTo(sections[nextIndex].offsetTop);
+      if (nextIndex === currentIndex) return false;
+      const targetY =
+        nextIndex === sections.length - 1
+          ? Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+          : sections[nextIndex].offsetTop;
+      return animateScrollTo(targetY);
     };
 
     window.addEventListener(
@@ -327,6 +380,46 @@ const getProjectColSpan = (index: number) => {
       () => {
         cancelScrollAnimation();
         isAnimating = false;
+        isInertiaLocked = false;
+        lastWheelAbs = 0;
+      },
+      { signal: scrollController.signal }
+    );
+
+    document.addEventListener(
+      'click',
+      (e: MouseEvent) => {
+        const link =
+          e.target instanceof Element
+            ? e.target.closest<HTMLAnchorElement>('a[href*="#"]')
+            : null;
+        if (!link) return;
+
+        const isSamePage =
+          link.origin === window.location.origin &&
+          link.pathname.replace(/\/$/, '') === window.location.pathname.replace(/\/$/, '');
+        if (!isSamePage) return;
+
+        const hash = link.hash.replace(/^#/, '');
+        if (!ACT_IDS.includes(hash)) return;
+
+        const targetSection = document.getElementById(hash);
+        if (!targetSection) return;
+
+        cancelScrollAnimation();
+        isAnimating = false;
+        isInertiaLocked = false;
+        lastWheelAbs = 0;
+
+        if (window.location.hash === `#${hash}`) {
+          e.preventDefault();
+          const prefersReducedMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+          ).matches;
+          targetSection.scrollIntoView({
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          });
+        }
       },
       { signal: scrollController.signal }
     );
@@ -339,8 +432,30 @@ const getProjectColSpan = (index: number) => {
 
         e.preventDefault();
 
-        if (isAnimating || Math.abs(e.deltaY) < WHEEL_THRESHOLD) return;
-        moveByDirection(e.deltaY > 0 ? 1 : -1);
+        const absDelta = Math.abs(e.deltaY);
+
+        if (isAnimating) {
+          lastWheelAbs = absDelta;
+          scheduleInertiaUnlock();
+          return;
+        }
+
+        if (isInertiaLocked) {
+          const isNewGestureSpike =
+            absDelta >= WHEEL_THRESHOLD * 1.5 && absDelta > lastWheelAbs * 1.5;
+          lastWheelAbs = absDelta;
+          scheduleInertiaUnlock();
+          if (!isNewGestureSpike) return;
+        }
+
+        if (absDelta < WHEEL_THRESHOLD) return;
+
+        const didStart = moveByDirection(e.deltaY > 0 ? 1 : -1);
+        if (didStart) {
+          lastWheelAbs = absDelta;
+          isInertiaLocked = true;
+          scheduleInertiaUnlock();
+        }
       },
       { passive: false, signal: scrollController.signal }
     );
